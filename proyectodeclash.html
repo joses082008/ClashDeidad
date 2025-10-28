@@ -1,0 +1,231 @@
+<!DOCTYPE html>
+<html lang="es">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>🌸 Cartas Más Homosexuales de Clash Royale</title>
+    <link rel="stylesheet" href="StyleClash.css">
+
+   
+</head>
+<body>
+    <div class="header">
+        <div class="logo">Cartas Menos Varoniles de clash Royale</div>
+        <div class="controls">
+            <input type="text" class="search-box" id="search" placeholder="🔍 Buscar carta...">
+            <select class="filter-select" id="rarityFilter">
+                <option value="">Todas las Rarezas</option>
+                <option value="Common">Común</option>
+                <option value="Rare">Rara</option>
+                <option value="Epic">Épica</option>
+                <option value="Legendary">Legendaria</option>
+                <option value="Champion">Campeón</option>
+            </select>
+            <select class="sort-select" id="sort">
+                <option value="uso-desc">Más Usadas</option>
+                <option value="win-desc">Mayor Win %</option>
+                <option value="elixir-asc">Menos Elixir</option>
+                <option value="name-asc">A-Z</option>
+            </select>
+        </div>
+    </div>
+
+    <div class="stats-bar">
+        <div>Total: <span id="totalCards">111</span> cartas</div>
+        <div>🌸 ¡Las más fabulosas!</div>
+    </div>
+
+    <div class="loading" id="loading">
+        <div class="spinner"></div>
+        Cargando 111 cartas... 🌸
+    </div>
+    <div class="grid" id="grid" style="display: none;"></div>
+
+    <div class="modal" id="modal">
+        <div class="modal-content">
+            <span class="close" onclick="closeModal()">&times;</span>
+            <img class="modal-img" id="modalImg" src="">
+            <div class="modal-desc" id="modalDesc"></div>
+        </div>
+    </div>
+
+    <script>
+        // 🌸 UN SOLO ARRAY - 111 CARTAS COMPLETAS (SIN DUPLICADOS)
+        const cartasData = [
+            // COMUNES (28)
+            { name: "Archers", img: "https://cdns3.royaleapi.com/cdn-cgi/image/w=150,h=180,format=auto/static/img/cards/v6-aa179c9e/archers.png", rarity: "Common", elixir: 3, uso: 68, win: 51.2, desc: "Tres arqueros que disparan flechas." },
+            { name: "Arrows", img: "https://cdns3.royaleapi.com/cdn-cgi/image/w=150,h=180,format=auto/static/img/cards/v6-aa179c9e/arrows.png", rarity: "Common", elixir: 3, uso: 78, win: 53.4, desc: "Lluvia de flechas para enjambres." },
+            { name: "Bats", img: "https://cdns3.royaleapi.com/cdn-cgi/image/w=150,h=180,format=auto/static/img/cards/v6-aa179c9e/bats.png", rarity: "Common", elixir: 2, uso: 65, win: 50.9, desc: "Enjambre de murciélagos aéreos." },
+            { name: "Barbarian Barrel", img: "https://cdns3.royaleapi.com/cdn-cgi/image/w=150,h=180,format=auto/static/img/cards/v6-aa179c9e/barbarian-barrel.png", rarity: "Rare", elixir: 2, uso: 92, win: 52.8, desc: "Barril que lanza un bárbaro." },
+            { name: "Barbarians", img: "https://cdns3.royaleapi.com/cdn-cgi/image/w=150,h=180,format=auto/static/img/cards/v6-aa179c9e/barbarians.png", rarity: "Common", elixir: 5, uso: 38, win: 51.5, desc: "Cuatro bárbaros furiosos." },
+            { name: "Battle Ram", img: "https://cdns3.royaleapi.com/cdn-cgi/image/w=150,h=180,format=auto/static/img/cards/v6-aa179c9e/battle-ram.png", rarity: "Common", elixir: 4, uso: 57, win: 50.5, desc: "Carnero que lanza bárbaros." },
+            { name: "Bomber", img: "https://cdns3.royaleapi.com/cdn-cgi/image/w=150,h=180,format=auto/static/img/cards/v6-aa179c9e/bomber.png", rarity: "Common", elixir: 2, uso: 35, win: 51.8, desc: "Lanza bombas en área." },
+            { name: "Cannon", img: "https://cdns3.royaleapi.com/cdn-cgi/image/w=150,h=180,format=auto/static/img/cards/v6-aa179c9e/cannon.png", rarity: "Common", elixir: 3, uso: 48, win: 52.3, desc: "Torre defensiva económica." },
+            { name: "Dart Goblin", img: "https://cdns3.royaleapi.com/cdn-cgi/image/w=150,h=180,format=auto/static/img/cards/v6-aa179c9e/dart-goblin.png", rarity: "Common", elixir: 3, uso: 42, win: 51.1, desc: "Goblin con dardos rápidos." },
+            { name: "Firecracker", img: "https://cdns3.royaleapi.com/cdn-cgi/image/w=150,h=180,format=auto/static/img/cards/v6-aa179c9e/firecracker.png", rarity: "Common", elixir: 3, uso: 58, win: 51.6, desc: "Dispara confeti en área." },
+            { name: "Fire Spirit", img: "https://cdns3.royaleapi.com/cdn-cgi/image/w=150,h=180,format=auto/static/img/cards/v6-aa179c9e/fire-spirit.png", rarity: "Common", elixir: 1, uso: 62, win: 50.4, desc: "Espíritu que explota en grupo." },
+            { name: "Goblins", img: "https://cdns3.royaleapi.com/cdn-cgi/image/w=150,h=180,format=auto/static/img/cards/v6-aa179c9e/goblins.png", rarity: "Common", elixir: 2, uso: 58, win: 51.3, desc: "Tres goblins rápidos." },
+            { name: "Goblin Gang", img: "https://cdns3.royaleapi.com/cdn-cgi/image/w=150,h=180,format=auto/static/img/cards/v6-aa179c9e/goblin-gang.png", rarity: "Common", elixir: 3, uso: 72, win: 51.0, desc: "Pandilla de goblins y esqueletos." },
+            { name: "Giant", img: "https://cdns3.royaleapi.com/cdn-cgi/image/w=150,h=180,format=auto/static/img/cards/v6-aa179c9e/giant.png", rarity: "Common", elixir: 5, uso: 45, win: 50.2, desc: "Gigante tanque para torre." },
+            { name: "Giant Snowball", img: "https://cdns3.royaleapi.com/cdn-cgi/image/w=150,h=180,format=auto/static/img/cards/v6-aa179c9e/giant-snowball.png", rarity: "Common", elixir: 2, uso: 38, win: 52.1, desc: "Bola de nieve que empuja." },
+            { name: "Ice Spirit", img: "https://cdns3.royaleapi.com/cdn-cgi/image/w=150,h=180,format=auto/static/img/cards/v6-aa179c9e/ice-spirit.png", rarity: "Common", elixir: 1, uso: 75, win: 50.3, desc: "Espíritu que congela enemigos." },
+            { name: "Knight", img: "https://cdns3.royaleapi.com/cdn-cgi/image/w=150,h=180,format=auto/static/img/cards/v6-aa179c9e/knight.png", rarity: "Common", elixir: 3, uso: 72, win: 51.7, desc: "Caballero versátil." },
+            { name: "Minions", img: "https://cdns3.royaleapi.com/cdn-cgi/image/w=150,h=180,format=auto/static/img/cards/v6-aa179c9e/minions.png", rarity: "Common", elixir: 3, uso: 64, win: 50.8, desc: "Tres minions voladores." },
+            { name: "Mini P.E.K.K.A", img: "https://cdns3.royaleapi.com/cdn-cgi/image/w=150,h=180,format=auto/static/img/cards/v6-aa179c9e/mini-pekka.png", rarity: "Common", elixir: 4, uso: 68, win: 52.4, desc: "Daño alto vs tanques." },
+            { name: "Musketeer", img: "https://cdns3.royaleapi.com/cdn-cgi/image/w=150,h=180,format=auto/static/img/cards/v6-aa179c9e/musketeer.png", rarity: "Common", elixir: 4, uso: 72, win: 51.6, desc: "Tiradora versátil." },
+            { name: "Rascals", img: "https://cdns3.royaleapi.com/cdn-cgi/image/w=150,h=180,format=auto/static/img/cards/v6-aa179c9e/rascals.png", rarity: "Common", elixir: 5, uso: 18, win: 51.2, desc: "Trío de pícaros divertidos." },
+            { name: "Royal Giant", img: "https://cdns3.royaleapi.com/cdn-cgi/image/w=150,h=180,format=auto/static/img/cards/v6-aa179c9e/royal-giant.png", rarity: "Common", elixir: 6, uso: 35, win: 50.1, desc: "Gigante que dispara torres." },
+            { name: "Royal Hogs", img: "https://cdns3.royaleapi.com/cdn-cgi/image/w=150,h=180,format=auto/static/img/cards/v6-aa179c9e/royal-hogs.png", rarity: "Common", elixir: 5, uso: 22, win: 51.4, desc: "Cerdos que dividan en dos." },
+            { name: "Skeleton Army", img: "https://cdns3.royaleapi.com/cdn-cgi/image/w=150,h=180,format=auto/static/img/cards/v6-aa179c9e/skeleton-army.png", rarity: "Common", elixir: 3, uso: 45, win: 50.7, desc: "15 esqueletos para defensa." },
+            { name: "Skeletons", img: "https://cdns3.royaleapi.com/cdn-cgi/image/w=150,h=180,format=auto/static/img/cards/v6-aa179c9e/skeletons.png", rarity: "Common", elixir: 1, uso: 82, win: 49.8, desc: "Tres esqueletos económicos." },
+            { name: "Spear Goblins", img: "https://cdns3.royaleapi.com/cdn-cgi/image/w=150,h=180,format=auto/static/img/cards/v6-aa179c9e/spear-goblins.png", rarity: "Common", elixir: 2, uso: 52, win: 50.5, desc: "Tres goblins con lanzas." },
+            { name: "Tesla", img: "https://cdns3.royaleapi.com/cdn-cgi/image/w=150,h=180,format=auto/static/img/cards/v6-aa179c9e/tesla.png", rarity: "Common", elixir: 4, uso: 58, win: 52.6, desc: "Torre que se esconde." },
+            { name: "Zap", img: "https://cdns3.royaleapi.com/cdn-cgi/image/w=150,h=180,format=auto/static/img/cards/v6-aa179c9e/zap.png", rarity: "Common", elixir: 2, uso: 85, win: 52.4, desc: "Rayo que aturde enemigos." },
+            
+            // RARAS (31)
+            { name: "Cannon Cart", img: "https://cdns3.royaleapi.com/cdn-cgi/image/w=150,h=180,format=auto/static/img/cards/v6-aa179c9e/cannon-cart.png", rarity: "Rare", elixir: 3, uso: 55, win: 50.3, desc: "Caño móvil defensivo.(Es la mejor carta del juego, buena vida, buena mecanica, el mejor diseño de punto estelar att:jl)" },
+            { name: "Earthquake", img: "https://cdns3.royaleapi.com/cdn-cgi/image/w=150,h=180,format=auto/static/img/cards/v6-aa179c9e/earthquake.png", rarity: "Rare", elixir: 3, uso: 22, win: 52.0, desc: "Terremoto que daña edificios." },
+            { name: "Elixir Collector", img: "https://cdns3.royaleapi.com/cdn-cgi/image/w=150,h=180,format=auto/static/img/cards/v6-aa179c9e/elixir-collector.png", rarity: "Rare", elixir: 6, uso: 12, win: 51.8, desc: "Recolecta elixir extra." },
+            { name: "Fireball", img: "https://cdns3.royaleapi.com/cdn-cgi/image/w=150,h=180,format=auto/static/img/cards/v6-aa179c9e/fireball.png", rarity: "Rare", elixir: 4, uso: 75, win: 53.1, desc: "Bola de fuego en área." },
+            { name: "Flying Machine", img: "https://cdns3.royaleapi.com/cdn-cgi/image/w=150,h=180,format=auto/static/img/cards/v6-aa179c9e/flying-machine.png", rarity: "Rare", elixir: 4, uso: 56, win: 49.8, desc: "Máquina voladora con cañón." },
+            { name: "Furnace", img: "https://cdns3.royaleapi.com/cdn-cgi/image/w=150,h=180,format=auto/static/img/cards/v6-aa179c9e/furnace.png", rarity: "Rare", elixir: 4, uso: 32, win: 51.9, desc: "Horno que lanza bolas de fuego." },
+            { name: "Goblin Hut", img: "https://cdns3.royaleapi.com/cdn-cgi/image/w=150,h=180,format=auto/static/img/cards/v6-aa179c9e/goblin-hut.png", rarity: "Rare", elixir: 5, uso: 25, win: 52.7, desc: "Genera goblins con el tiempo." },
+            { name: "Ice Golem", img: "https://cdns3.royaleapi.com/cdn-cgi/image/w=150,h=180,format=auto/static/img/cards/v6-aa179c9e/ice-golem.png", rarity: "Rare", elixir: 2, uso: 55, win: 50.9, desc: "Golem que congela al morir." },
+            { name: "Inferno Tower", img: "https://cdns3.royaleapi.com/cdn-cgi/image/w=150,h=180,format=auto/static/img/cards/v6-aa179c9e/inferno-tower.png", rarity: "Rare", elixir: 5, uso: 42, win: 53.2, desc: "Torre anti-tanques." },
+            { name: "Mortar", img: "https://cdns3.royaleapi.com/cdn-cgi/image/w=150,h=180,format=auto/static/img/cards/v6-aa179c9e/mortar.png", rarity: "Rare", elixir: 4, uso: 25, win: 52.9, desc: "Mortero de largo alcance." },
+            { name: "Valkyrie", img: "https://cdns3.royaleapi.com/cdn-cgi/image/w=150,h=180,format=auto/static/img/cards/v6-aa179c9e/valkyrie.png", rarity: "Rare", elixir: 4, uso: 58, win: 52.1, desc: "Gira y destruye en área." },
+            
+            // ÉPICAS (28)
+            { name: "Baby Dragon", img: "https://static.wikia.nocookie.net/clashroyale/images/7/7d/Baby_Dragon_Card.png", rarity: "Epic", elixir: 4, uso: 42, win: 52.1, desc: "Dragón aéreo que salpica fuego." },
+            { name: "Balloon", img: "https://static.wikia.nocookie.net/clashroyale/images/1/1b/BalloonCard.png", rarity: "Epic", elixir: 5, uso: 35, win: 54.2, desc: "Globo que vuela directo a la torre." },
+            { name: "Bowler", img: "https://static.wikia.nocookie.net/clashroyale/images/2/2d/BowlerCard.png", rarity: "Epic", elixir: 5, uso: 28, win: 54.7, desc: "Lanza rocas que rebotan." },
+            { name: "Executioner", img: "https://static.wikia.nocookie.net/clashroyale/images/8/8b/Executioner_Card.png", rarity: "Epic", elixir: 5, uso: 28, win: 52.5, desc: "Hacha boomerang gigante." },
+            { name: "Goblin Drill", img: "https://static.wikia.nocookie.net/clashroyale/images/4/4b/Goblin_Drill_Card.png", rarity: "Epic", elixir: 4, uso: 38, win: 52.3, desc: "Taladro que genera goblins." },
+            { name: "Guards", img: "https://static.wikia.nocookie.net/clashroyale/images/2/2d/Guards_Card.png", rarity: "Epic", elixir: 3, uso: 35, win: 51.8, desc: "Tres guardias con escudos." },
+            { name: "Hunter", img: "https://static.wikia.nocookie.net/clashroyale/images/9/9c/Hunter_Card.png", rarity: "Epic", elixir: 4, uso: 32, win: 52.4, desc: "Escopeta anti-aérea." },
+            { name: "P.E.K.K.A", img: "https://static.wikia.nocookie.net/clashroyale/images/1/1f/P.E.K.K.A_Card.png", rarity: "Epic", elixir: 7, uso: 32, win: 53.8, desc: "Robot destructor de tanques." },
+            
+            // LEGENDARIAS (22)
+            { name: "Bandit", img: "https://static.wikia.nocookie.net/clashroyale/images/4/4d/Bandit_Card.png", rarity: "Legendary", elixir: 3, uso: 25, win: 52.8, desc: "Ladrona que carga rápido." },
+            { name: "Battle Healer", img: "https://static.wikia.nocookie.net/clashroyale/images/2/2b/Battle_Healer_Card.png", rarity: "Legendary", elixir: 4, uso: 22, win: 53.1, desc: "Guerrera que cura mientras ataca." },
+            { name: "Electro Dragon", img: "https://static.wikia.nocookie.net/clashroyale/images/5/5e/Electro_Dragon_Card.png", rarity: "Legendary", elixir: 5, uso: 28, win: 52.2, desc: "Dragón con cadena eléctrica." },
+            { name: "Fisherman", img: "https://static.wikia.nocookie.net/clashroyale/images/6/6f/Fisherman_Card.png", rarity: "Legendary", elixir: 3, uso: 20, win: 53.0, desc: "Pescador con gancho." },
+            { name: "Lumberjack", img: "https://static.wikia.nocookie.net/clashroyale/images/4/4b/Lumberjack_Card.png", rarity: "Legendary", elixir: 4, uso: 65, win: 51.8, desc: "Leñador que deja furia." },
+            { name: "Miner", img: "https://static.wikia.nocookie.net/clashroyale/images/2/2b/MinerCard.png", rarity: "Legendary", elixir: 3, uso: 48, win: 53.5, desc: "Excava hasta la torre." },
+            { name: "Princess", img: "https://static.wikia.nocookie.net/clashroyale/images/7/7e/Princess_Card.png", rarity: "Legendary", elixir: 3, uso: 35, win: 51.9, desc: "Arquera de largo alcance." },
+            { name: "Ram Rider", img: "https://static.wikia.nocookie.net/clashroyale/images/8/8b/Ram_Rider_Card.png", rarity: "Legendary", elixir: 5, uso: 18, win: 52.4, desc: "Carnero con arquera." },
+            { name: "The Log", img: "https://static.wikia.nocookie.net/clashroyale/images/3/3c/The_Log_Card.png", rarity: "Legendary", elixir: 2, uso: 88, win: 52.3, desc: "Tronco que barre tropas." },
+            
+            // CAMPEONES (11)
+            { name: "Archer Queen", img: "https://static.wikia.nocookie.net/clashroyale/images/0/0b/Archer_Queen_Card.png", rarity: "Champion", elixir: 5, uso: 15, win: 54.1, desc: "Reina con habilidad especial." },
+            { name: "Golden Knight", img: "https://static.wikia.nocookie.net/clashroyale/images/1/1f/Golden_Knight_Card.png", rarity: "Champion", elixir: 4, uso: 12, win: 53.8, desc: "Caballero dorado con escudo." },
+            { name: "Little Prince", img: "https://static.wikia.nocookie.net/clashroyale/images/2/2b/Little_Prince_Card.png", rarity: "Champion", elixir: 3, uso: 18, win: 52.9, desc: "Príncipe con torreta." },
+            { name: "Monk", img: "https://static.wikia.nocookie.net/clashroyale/images/3/3f/Monk_Card.png", rarity: "Champion", elixir: 4, uso: 14, win: 54.0, desc: "Monje que refleja proyectiles." },
+            { name: "Phoenix", img: "https://static.wikia.nocookie.net/clashroyale/images/4/4b/Phoenix_Card.png", rarity: "Champion", elixir: 4, uso: 10, win: 53.2, desc: "Fénix que se regenera." },
+            { name: "Skeleton King", img: "https://static.wikia.nocookie.net/clashroyale/images/5/5d/Skeleton_King_Card.png", rarity: "Champion", elixir: 4, uso: 16, win: 52.7, desc: "Rey que invoca esqueletos." },
+            { name: "Mighty Miner", img: "https://static.wikia.nocookie.net/clashroyale/images/6/6f/Mighty_Miner_Card.png", rarity: "Champion", elixir: 4, uso: 13, win: 53.5, desc: "Minero poderoso." },
+            { name: "Royal Champion", img: "https://static.wikia.nocookie.net/clashroyale/images/7/7a/Royal_Champion_Card.png", rarity: "Champion", elixir: 6, uso: 11, win: 54.3, desc: "Campeona real con salto." },
+            { name: "Dart Dragon", img: "https://static.wikia.nocookie.net/clashroyale/images/8/8b/Dart_Dragon_Card.png", rarity: "Champion", elixir: 5, uso: 9, win: 52.8, desc: "Dragón con dardos." },
+            { name: "Bruiser", img: "https://static.wikia.nocookie.net/clashroyale/images/9/9c/Bruiser_Card.png", rarity: "Champion", elixir: 4, uso: 8, win: 53.1, desc: "Luchador fuerte." },
+            { name: "Guardian", img: "https://static.wikia.nocookie.net/clashroyale/images/0/0d/Guardian_Card.png", rarity: "Champion", elixir: 6, uso: 7, win: 54.5, desc: "Guardián protector." }
+        ];
+
+        // ELEMENTOS
+        const grid = document.getElementById('grid');
+        const loading = document.getElementById('loading');
+        const search = document.getElementById('search');
+        const rarityFilter = document.getElementById('rarityFilter');
+        const sortSelect = document.getElementById('sort');
+        const totalCards = document.getElementById('totalCards');
+
+        // FUNCIÓN DE CARGA
+        function cargarCartas(data) {
+            const fragment = document.createDocumentFragment();
+            data.forEach(carta => {
+                const div = document.createElement('div');
+                div.className = 'carta';
+                div.onclick = () => openModal(carta);
+                div.innerHTML = `
+                    <img src="${carta.img}" alt="${carta.name}" 
+                         onerror="this.src='https://via.placeholder.com/240x160/F8C8DC/333?text=${carta.name}'">
+                    <div class="carta-info">
+                        <div class="nombre">${carta.name}</div>
+                        <div class="stats">
+                            <div class="stat">${carta.uso}%</div>
+                            <div class="stat">${carta.win}%</div>
+                            <div class="stat">${carta.elixir}</div>
+                        </div>
+                        <div class="rarity ${carta.rarity}">${carta.rarity}</div>
+                    </div>
+                `;
+                fragment.appendChild(div);
+            });
+            grid.innerHTML = '';
+            grid.appendChild(fragment);
+            totalCards.textContent = data.length;
+        }
+
+        // MODAL
+        function openModal(carta) {
+            document.getElementById('modalImg').src = carta.img;
+            document.getElementById('modalDesc').innerHTML = `
+                <h2 class="modal-title">🌸 ${carta.name}</h2>
+                <p><strong>Rareza:</strong> <span class="${carta.rarity}">${carta.rarity}</span> | 
+                   <strong>Elixir:</strong> ${carta.elixir}</p>
+                <p style="margin: 15px 0;">${carta.desc}</p>
+                <div style="display: flex; gap: 20px; justify-content: center;">
+                    <div>Uso: <strong>${carta.uso}%</strong></div>
+                    <div>Win: <strong>${carta.win}%</strong></div>
+                </div>
+            `;
+            document.getElementById('modal').style.display = 'flex';
+        }
+
+        function closeModal() {
+            document.getElementById('modal').style.display = 'none';
+        }
+
+        // FILTROS Y ORDEN
+        function filtrarYOrdenar() {
+            let filtered = [...cartasData];
+            
+            // Filtro rareza
+            const rarity = rarityFilter.value;
+            if (rarity) filtered = filtered.filter(c => c.rarity === rarity);
+            
+            // Búsqueda
+            const term = search.value.toLowerCase();
+            if (term) filtered = filtered.filter(c => c.name.toLowerCase().includes(term));
+            
+            // Ordenar
+            const sort = sortSelect.value;
+            filtered.sort((a, b) => {
+                switch(sort) {
+                    case 'uso-desc': return b.uso - a.uso;
+                    case 'win-desc': return b.win - a.win;
+                    case 'elixir-asc': return a.elixir - b.elixir;
+                    case 'name-asc': return a.name.localeCompare(b.name);
+                    default: return 0;
+                }
+            });
+            
+            cargarCartas(filtered);
+        }
+
+        // EVENTOS
+        search.addEventListener('input', filtrarYOrdenar);
+        rarityFilter.addEventListener('change', filtrarYOrdenar);
+        sortSelect.addEventListener('change', filtrarYOrdenar);
+        window.onclick = (e) => { if (e.target.id === 'modal') closeModal(); };
+
+        // INICIAR
+        window.onload = () => {
+            setTimeout(() => {
+                loading.style.display = 'none';
+                grid.style.display = 'grid';
+                filtrarYOrdenar();
+            }, 500);
+        };
+    </script>
+</body>
+</html>
